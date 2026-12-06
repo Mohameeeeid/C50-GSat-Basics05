@@ -1,41 +1,71 @@
-﻿namespace C50_GSat_Basics05
+﻿
+using System;
+
+namespace SmartDeliveryManagementSystem
 {
     // ==========================================
+    // OOP 02 - Smart Delivery Management System
     // Part 01: Theoretical Questions
     // ==========================================
 
+
     // Question 1 (a):
-    // When a DeliveryAddress variable is copied,
-    // a separate copy of its data is created because
-    // a struct is a value type.
-    // Modifying the copy does not affect the original.
+    // What is the difference between a class and a struct?
+
+    // A class is a reference type, while a struct is a value type.
+    // When a class variable is copied, both variables reference
+    // the same object.
+    // When a struct variable is copied, a separate copy is created.
+    // Classes support inheritance, while structs do not support
+    // inheritance from other classes or structs.
+
 
     // Question 1 (b):
-    // When a Customer variable is copied,
-    // both variables reference the same object
-    // because a class is a reference type.
-    // Modifying the object using one variable
-    // affects the object accessed by the other.
+    // Why are classes more suitable than structs
+    // for large applications?
+
+    // Classes support inheritance and polymorphism.
+    // They allow code reuse and make large applications
+    // easier to maintain and extend.
+    // Copying class references also avoids copying
+    // all the data of large objects.
+
 
     // Question 2 (a):
-    // 1. All fields are public and can be modified directly.
-    // 2. Weight can accept negative or zero values.
-    // 3. DeliveryFee can accept negative or zero values.
-    // 4. Description can accept null or empty values.
+    // Which class is the parent class?
+
+    // Shipment is the parent class.
+
 
     // Question 2 (b):
-    // Private fields protect data from direct access.
-    // Public properties provide controlled access
-    // using getters and setters.
-    // Validation prevents invalid values and keeps
-    // the previous valid values.
+    // Which class is the child class?
+
+    // ExpressShipment is the child class.
+
+
+    // Question 2 (c):
+    // What members are inherited by ExpressShipment?
+
+    // ExpressShipment inherits the public TrackingCode
+    // property from the Shipment class.
+
+
+    // Question 2 (d):
+    // Why is inheritance better than duplicating
+    // the same code in multiple classes?
+
+    // Inheritance reduces code duplication and allows code reuse.
+    // It makes the application easier to maintain because
+    // common code is written in the parent class only once.
 
 
     // ==========================================
     // Part 02: Practical
     // ==========================================
 
-    // Question 1: DeliveryAddress Struct
+
+    // DeliveryAddress remains a struct
+    // from Assignment 01.
 
     public struct DeliveryAddress
     {
@@ -59,17 +89,17 @@
 
 
     // ==========================================
-    // Question 2: Shipment Struct
+    // Question 1: Shipment Class
     // ==========================================
 
-    public struct Shipment
+    public class Shipment
     {
         // Private Fields
 
         private string trackingCode;
-        private string description;
-        private double weight;
-        private decimal deliveryFee;
+        private string description = "Unknown";
+        private decimal weight = 1;
+        private decimal deliveryFee = 50;
 
 
         // TrackingCode Property (Read Only)
@@ -104,7 +134,7 @@
 
         // Weight Property
 
-        public double Weight
+        public decimal Weight
         {
             get
             {
@@ -113,7 +143,7 @@
 
             set
             {
-                if (value > 0 && !double.IsInfinity(value))
+                if (value > 0)
                 {
                     weight = value;
                 }
@@ -147,22 +177,20 @@
 
         // EstimatedCost Calculated Property
 
-        public decimal EstimatedCost
+        public virtual decimal EstimatedCost
         {
             get
             {
-                return DeliveryFee + ((decimal)Weight * 5);
+                return DeliveryFee + (Weight * 5);
             }
         }
 
 
-        // ==========================================
-        // Question 2: Constructor Overloading
-        // ==========================================
+        // Constructor Overloading
 
         // First Constructor
 
-        public Shipment(string trackingCode) : this()
+        public Shipment(string trackingCode)
         {
             if (!string.IsNullOrWhiteSpace(trackingCode))
             {
@@ -173,9 +201,9 @@
                 this.trackingCode = "Unknown";
             }
 
-            description = "Unknown";
-            weight = 1;
-            deliveryFee = 50;
+            Description = "Unknown";
+            Weight = 1;
+            DeliveryFee = 50;
 
             Destination = new DeliveryAddress(
                 "Unknown", "Unknown", 0);
@@ -186,7 +214,7 @@
 
         public Shipment(string trackingCode,
                         string description,
-                        double weight,
+                        decimal weight,
                         decimal deliveryFee,
                         DeliveryAddress destination)
             : this(trackingCode)
@@ -197,10 +225,6 @@
             Destination = destination;
         }
 
-
-        // ==========================================
-        // Question 3: Shipment Methods
-        // ==========================================
 
         // UpdateDeliveryFee Method
 
@@ -215,7 +239,7 @@
 
         // PrintShipment Method
 
-        public void PrintShipment()
+        public virtual void PrintShipment()
         {
             Console.WriteLine($"Tracking Code: {TrackingCode}");
             Console.WriteLine($"Description: {Description}");
@@ -232,30 +256,230 @@
 
 
     // ==========================================
-    // Question 5: DeliveryCenter Struct
+    // Question 2: Create Three Shipment Types
     // ==========================================
 
-    public struct DeliveryCenter
+
+    // Question 2 (a): StandardShipment
+
+    public class StandardShipment : Shipment
     {
-        private Shipment[] shipments;
+        // Constructor Chaining
 
-
-        // Constructor
-
-        public DeliveryCenter()
+        public StandardShipment(string trackingCode,
+                                string description,
+                                decimal weight,
+                                decimal deliveryFee,
+                                DeliveryAddress destination)
+            : base(trackingCode, description, weight,
+                   deliveryFee, destination)
         {
-            shipments = new Shipment[10];
+        }
+
+
+        public override void PrintShipment()
+        {
+            Console.WriteLine("\nStandard Shipment");
+
+            base.PrintShipment();
+        }
+    }
+
+
+    // ==========================================
+    // Question 2 (b): ExpressShipment
+    // ==========================================
+
+    public class ExpressShipment : Shipment
+    {
+        private decimal extraFee;
+
+
+        // ExtraFee Property
+
+        public decimal ExtraFee
+        {
+            get
+            {
+                return extraFee;
+            }
+
+            set
+            {
+                if (value >= 0)
+                {
+                    extraFee = value;
+                }
+            }
+        }
+
+
+        // Constructor Chaining
+
+        public ExpressShipment(string trackingCode,
+                               string description,
+                               decimal weight,
+                               decimal deliveryFee,
+                               DeliveryAddress destination,
+                               decimal extraFee)
+            : base(trackingCode, description, weight,
+                   deliveryFee, destination)
+        {
+            ExtraFee = extraFee;
+        }
+
+
+        // Override EstimatedCost
+
+        public override decimal EstimatedCost
+        {
+            get
+            {
+                return base.EstimatedCost + ExtraFee;
+            }
+        }
+
+
+        // Override PrintShipment
+
+        public override void PrintShipment()
+        {
+            Console.WriteLine("\nExpress Shipment");
+
+            base.PrintShipment();
+
+            Console.WriteLine($"Extra Fee: {ExtraFee} EGP");
+        }
+    }
+
+
+    // ==========================================
+    // Question 2 (c): InternationalShipment
+    // ==========================================
+
+    public class InternationalShipment : Shipment
+    {
+        private string destinationCountry = "Unknown";
+        private decimal customsFee;
+
+
+        // DestinationCountry Property
+
+        public string DestinationCountry
+        {
+            get
+            {
+                return destinationCountry;
+            }
+
+            set
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    destinationCountry = value;
+                }
+            }
+        }
+
+
+        // CustomsFee Property
+
+        public decimal CustomsFee
+        {
+            get
+            {
+                return customsFee;
+            }
+
+            set
+            {
+                if (value >= 0)
+                {
+                    customsFee = value;
+                }
+            }
+        }
+
+
+        // Constructor Chaining
+
+        public InternationalShipment(string trackingCode,
+                                     string description,
+                                     decimal weight,
+                                     decimal deliveryFee,
+                                     DeliveryAddress destination,
+                                     string destinationCountry,
+                                     decimal customsFee)
+            : base(trackingCode, description, weight,
+                   deliveryFee, destination)
+        {
+            DestinationCountry = destinationCountry;
+            CustomsFee = customsFee;
+        }
+
+
+        // Override EstimatedCost
+
+        public override decimal EstimatedCost
+        {
+            get
+            {
+                return base.EstimatedCost + CustomsFee;
+            }
+        }
+
+
+        // Override PrintShipment
+
+        public override void PrintShipment()
+        {
+            Console.WriteLine("\nInternational Shipment");
+
+            base.PrintShipment();
+
+            Console.WriteLine(
+                $"Destination Country: {DestinationCountry}");
+
+            Console.WriteLine($"Customs Fee: {CustomsFee} EGP");
+        }
+    }
+
+
+    // ==========================================
+    // Question 3: DeliveryCenter Class
+    // ==========================================
+
+    public class DeliveryCenter
+    {
+        public string CenterName { get; set; }
+
+        private Shipment?[] shipments;
+
+
+        // Default Constructor
+
+        public DeliveryCenter() : this("Unknown")
+        {
+        }
+
+
+        // Constructor With Center Name
+
+        public DeliveryCenter(string centerName)
+        {
+            CenterName = centerName;
+
+            shipments = new Shipment?[20];
         }
 
 
         // Integer Indexer
 
-        public Shipment this[int index]
+        public Shipment? this[int index]
         {
             get
             {
-                if (shipments != null &&
-                    index >= 0 && index < shipments.Length)
+                if (index >= 0 && index < shipments.Length)
                 {
                     return shipments[index];
                 }
@@ -265,8 +489,7 @@
 
             set
             {
-                if (shipments != null &&
-                    index >= 0 && index < shipments.Length)
+                if (index >= 0 && index < shipments.Length)
                 {
                     shipments[index] = value;
                 }
@@ -276,19 +499,14 @@
 
         // String Indexer
 
-        public Shipment this[string trackingCode]
+        public Shipment? this[string trackingCode]
         {
             get
             {
-                if (shipments == null ||
-                    string.IsNullOrWhiteSpace(trackingCode))
-                {
-                    return default;
-                }
-
                 for (int i = 0; i < shipments.Length; i++)
                 {
-                    if (shipments[i].TrackingCode == trackingCode)
+                    if (shipments[i] != null &&
+                        shipments[i]?.TrackingCode == trackingCode)
                     {
                         return shipments[i];
                     }
@@ -303,92 +521,145 @@
 
         public bool AddShipment(Shipment shipment)
         {
-            if (shipments == null)
-            {
-                shipments = new Shipment[10];
-            }
-
-            if (string.IsNullOrWhiteSpace(shipment.TrackingCode))
+            if (shipment == null ||
+                string.IsNullOrWhiteSpace(shipment.TrackingCode))
             {
                 return false;
             }
 
             for (int i = 0; i < shipments.Length; i++)
             {
-                if (string.IsNullOrEmpty(shipments[i].TrackingCode))
+                if (shipments[i] == null)
                 {
                     shipments[i] = shipment;
+
                     return true;
                 }
             }
 
             return false;
         }
+
+
+        // RemoveShipment Method
+
+        public bool RemoveShipment(string trackingCode)
+        {
+            for (int i = 0; i < shipments.Length; i++)
+            {
+                if (shipments[i] != null &&
+                    shipments[i]?.TrackingCode == trackingCode)
+                {
+                    shipments[i] = null;
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+
+        // PrintAllShipments Method
+
+        public void PrintAllShipments()
+        {
+            Console.WriteLine("\n================================");
+
+            Console.WriteLine($"Delivery Center: {CenterName}");
+
+            Console.WriteLine("================================");
+
+            for (int i = 0; i < shipments.Length; i++)
+            {
+                if (shipments[i] != null)
+                {
+                    shipments[i]?.PrintShipment();
+
+                    Console.WriteLine(
+                        "--------------------------------");
+                }
+            }
+        }
     }
 
 
     // ==========================================
-    // Question 6: Console Application
+    // Question 4: Demonstrate Class Relationships
+    // ==========================================
+
+    // Inheritance:
+    //
+    // Shipment (Parent Class)
+    //     |
+    //     |--- StandardShipment
+    //     |--- ExpressShipment
+    //     |--- InternationalShipment
+    //
+    // All three child classes inherit the common
+    // properties and methods from Shipment.
+    //
+    // DeliveryCenter has a collection of Shipment objects.
+    //
+    // Shipment has a DeliveryAddress value.
+
+
+    // ==========================================
+    // Question 5: Main Console Application
     // ==========================================
 
     internal class Program
     {
         static void Main(string[] args)
         {
-            // Question 6 (a): Create a DeliveryCenter
+            // Question 5 (1): Create DeliveryCenter
 
             DeliveryCenter center = new DeliveryCenter();
 
 
-            // Question 6 (b): Read Three Shipments
+            // Question 5 (2): Read Center Name
+
+            center.CenterName = ReadText(
+                "Enter Delivery Center Name: ");
+
+
+            // Question 5 (3, 4, 5, 6):
+            // Create three shipment types
+            // and read their data from the user.
 
             for (int i = 0; i < 3; i++)
             {
-                Console.WriteLine($"\nEnter Shipment {i + 1} Data");
-
-                string trackingCode;
-
-                do
+                if (i == 0)
                 {
-                    Console.Write("Tracking Code: ");
-                    trackingCode = Console.ReadLine() ?? "";
+                    Console.WriteLine(
+                        "\nEnter Standard Shipment Data");
                 }
-                while (string.IsNullOrWhiteSpace(trackingCode));
-
-
-                Console.Write("Description: ");
-                string description = Console.ReadLine() ?? "";
-
-
-                double weight;
-
-                do
+                else if (i == 1)
                 {
-                    Console.Write("Weight: ");
+                    Console.WriteLine(
+                        "\nEnter Express Shipment Data");
                 }
-                while (!double.TryParse(Console.ReadLine(), out weight)
-                       || weight <= 0
-                       || double.IsNaN(weight)
-                       || double.IsInfinity(weight));
-
-
-                decimal deliveryFee;
-
-                do
+                else
                 {
-                    Console.Write("Delivery Fee: ");
+                    Console.WriteLine(
+                        "\nEnter International Shipment Data");
                 }
-                while (!decimal.TryParse(Console.ReadLine(), out deliveryFee)
-                       || deliveryFee <= 0);
 
 
-                Console.Write("City: ");
-                string city = Console.ReadLine() ?? "";
+                // Read Common Shipment Data
 
+                string trackingCode = ReadText("Tracking Code: ");
 
-                Console.Write("Street: ");
-                string street = Console.ReadLine() ?? "";
+                string description = ReadText("Description: ");
 
+                decimal weight = ReadNumber("Weight: ", false);
+
+                decimal deliveryFee = ReadNumber(
+                    "Delivery Fee: ", false);
+
+                string city = ReadText("City: ");
+
+                string street = ReadText("Street: ");
 
                 int buildingNumber;
 
@@ -396,75 +667,145 @@
                 {
                     Console.Write("Building Number: ");
                 }
-                while (!int.TryParse(Console.ReadLine(), out buildingNumber));
+                while (!int.TryParse(
+                    Console.ReadLine(), out buildingNumber));
 
-
-                // Question 6 (c): Create and Add Shipment
 
                 DeliveryAddress destination = new DeliveryAddress(
                     city, street, buildingNumber);
 
-                Shipment shipment = new Shipment(
-                    trackingCode,
-                    description,
-                    weight,
-                    deliveryFee,
-                    destination);
+
+                Shipment shipment;
+
+
+                // Create StandardShipment
+
+                if (i == 0)
+                {
+                    shipment = new StandardShipment(
+                        trackingCode,
+                        description,
+                        weight,
+                        deliveryFee,
+                        destination);
+                }
+
+
+                // Create ExpressShipment
+
+                else if (i == 1)
+                {
+                    decimal extraFee = ReadNumber(
+                        "Extra Fee: ", true);
+
+                    shipment = new ExpressShipment(
+                        trackingCode,
+                        description,
+                        weight,
+                        deliveryFee,
+                        destination,
+                        extraFee);
+                }
+
+
+                // Create InternationalShipment
+
+                else
+                {
+                    string destinationCountry = ReadText(
+                        "Destination Country: ");
+
+                    decimal customsFee = ReadNumber(
+                        "Customs Fee: ", true);
+
+                    shipment = new InternationalShipment(
+                        trackingCode,
+                        description,
+                        weight,
+                        deliveryFee,
+                        destination,
+                        destinationCountry,
+                        customsFee);
+                }
+
+
+                // Question 5 (7): Add Shipments
 
                 if (center.AddShipment(shipment))
                 {
-                    Console.WriteLine("\nShipment added successfully.");
+                    Console.WriteLine(
+                        "\nShipment Added Successfully.");
                 }
                 else
                 {
-                    Console.WriteLine("\nShipment could not be added.");
+                    Console.WriteLine(
+                        "\nShipment Could Not Be Added.");
                 }
             }
 
 
-            // Question 6 (d): Print Using Integer Indexer
+            // Question 5 (8): Print All Shipments
 
-            Console.WriteLine("\n--- All Shipments ---");
-
-            for (int i = 0; i < 3; i++)
-            {
-                center[i].PrintShipment();
-                Console.WriteLine("--------------------");
-            }
+            center.PrintAllShipments();
 
 
-            // Question 6 (e): Enter Tracking Code
+            // Question 5 (9): Search Using String Indexer
 
-            Console.Write("\nEnter a tracking code to search: ");
+            Console.WriteLine("\n--- Search Shipment ---");
+
+            Console.Write("Enter Tracking Code to Search: ");
 
             string searchCode = Console.ReadLine() ?? "";
 
+            Shipment? foundShipment = center[searchCode];
 
-            // Question 6 (f): Search Using String Indexer
-
-            Shipment foundShipment = center[searchCode];
-
-
-            // Question 6 (g): Print Search Result
-
-            if (!string.IsNullOrEmpty(foundShipment.TrackingCode))
+            if (foundShipment != null)
             {
-                Console.WriteLine("\nShipment found:");
+                Console.WriteLine("\nShipment Found:");
+
                 foundShipment.PrintShipment();
             }
             else
             {
-                Console.WriteLine("Shipment not found.");
+                Console.WriteLine("Shipment Not Found.");
             }
 
 
-            // Question 6 (h): Struct Copy Test
-            // Also demonstrates the copy behavior in Question 1.
+            // Question 5 (10): Remove Shipment
+
+            Console.WriteLine("\n--- Remove Shipment ---");
+
+            Console.Write("Enter Tracking Code to Remove: ");
+
+            string removeCode = Console.ReadLine() ?? "";
+
+            if (center.RemoveShipment(removeCode))
+            {
+                Console.WriteLine(
+                    "\nShipment Removed Successfully.");
+            }
+            else
+            {
+                Console.WriteLine("Shipment Not Found.");
+            }
+
+
+            // Question 5 (11): Print Remaining Shipments
+
+            Console.WriteLine("\n--- Remaining Shipments ---");
+
+            center.PrintAllShipments();
+
+
+            // ==========================================
+            // Struct Copy Test from Assignment 01
+            // ==========================================
 
             Console.WriteLine("\n--- Struct Copy Test ---");
 
-            DeliveryAddress originalAddress = new DeliveryAddress(
-                "Cairo", "Tahrir Street", 15);
+            DeliveryAddress originalAddress =
+                new DeliveryAddress(
+                    "Cairo", "Tahrir Street", 15);
 
             DeliveryAddress copiedAddress = originalAddress;
 
@@ -476,6 +817,47 @@
 
             Console.WriteLine(
                 $"Copied Address: {copiedAddress.GetFullAddress()}");
+        }
+
+
+        // Helper Method to Read Valid Text
+
+        static string ReadText(string message)
+        {
+            string value;
+
+            do
+            {
+                Console.Write(message);
+
+                value = Console.ReadLine() ?? "";
+            }
+            while (string.IsNullOrWhiteSpace(value));
+
+            return value;
+        }
+
+
+        // Helper Method to Read Valid Numbers
+
+        static decimal ReadNumber(string message, bool allowZero)
+        {
+            decimal value;
+
+            while (true)
+            {
+                Console.Write(message);
+
+                if (decimal.TryParse(Console.ReadLine(), out value))
+                {
+                    if (value > 0 || (allowZero && value == 0))
+                    {
+                        return value;
+                    }
+                }
+
+                Console.WriteLine("Invalid Value. Try Again.");
+            }
         }
     }
 }
